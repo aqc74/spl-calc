@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SPL xG Model</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; background-color: #121212; color: #ffffff; padding: 20px; margin: 0; }
+        h2 { text-align: center; margin-bottom: 20px; color: #00ffcc; }
+        label { display: block; margin: 15px 0 5px; font-weight: bold; color: #aaaaaa; }
+        input, select, button { width: 100%; padding: 15px; border-radius: 8px; border: none; font-size: 16px; box-sizing: border-box; margin-bottom: 10px; }
+        input, select { background-color: #1e1e1e; color: #fff; border: 1px solid #333; }
+        button { background-color: #00ffcc; color: #000; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        button:active { background-color: #00ccaa; }
+        #output { margin-top: 25px; padding: 20px; background-color: #1e1e1e; border-radius: 8px; display: none; }
+        .row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #333; }
+        .row:last-child { border-bottom: none; }
+        .team { font-weight: bold; font-size: 18px; }
+        .data { color: #00ffcc; font-family: monospace; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+    <h2>SPL xG & CS%</h2>
+
+    <label>Over/Under Line (T)</label>
+    <input type="number" id="t" step="0.25" placeholder="e.g., 3.25">
+
+    <label>Asian Handicap (H)</label>
+    <input type="number" id="h" step="0.25" placeholder="e.g., 1.0">
+
+    <label>Who is the Favorite? (Lower 1x2 odds)</label>
+    <select id="fav">
+        <option value="home">Home Team</option>
+        <option value="away">Away Team</option>
+    </select>
+
+    <button onclick="calculate()">Lock Prediction</button>
+
+    <div id="output">
+        <div class="row">
+            <span class="team">Home</span>
+            <span class="data" id="home-data">-</span>
+        </div>
+        <div class="row">
+            <span class="team">Away</span>
+            <span class="data" id="away-data">-</span>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            const T = parseFloat(document.getElementById('t').value);
+            const H = parseFloat(document.getElementById('h').value);
+            const fav = document.getElementById('fav').value;
+
+            if (isNaN(T) || isNaN(H)) {
+                alert("Don't wipeout on the inputs. Enter valid numbers.");
+                return;
+            }
+
+            const xgFav = (T + H) / 2;
+            const xgUnd = (T - H) / 2;
+
+            const xgHome = fav === 'home' ? xgFav : xgUnd;
+            const xgAway = fav === 'home' ? xgUnd : xgFav;
+
+            const csHome = Math.exp(-xgAway) * 100;
+            const csAway = Math.exp(-xgHome) * 100;
+
+            document.getElementById('home-data').innerText = `${xgHome.toFixed(2)} xG | ${csHome.toFixed(1)}% CS`;
+            document.getElementById('away-data').innerText = `${xgAway.toFixed(2)} xG | ${csAway.toFixed(1)}% CS`;
+            document.getElementById('output').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
