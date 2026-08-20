@@ -3,50 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>SPL Syndicate Model</title>
+    <title>SPL Syndicate Engine</title>
     <style>
-        body { font-family: -apple-system, sans-serif; background-color: #121212; color: #ffffff; padding: 20px; margin: 0; }
-        h2 { text-align: center; margin-bottom: 20px; color: #00ffcc; text-transform: uppercase; letter-spacing: 1px; }
-        label { display: block; margin: 15px 0 5px; font-weight: bold; color: #aaaaaa; font-size: 14px; }
-        input, select, button { width: 100%; padding: 15px; border-radius: 8px; border: none; font-size: 16px; box-sizing: border-box; margin-bottom: 10px; }
-        input, select { background-color: #1e1e1e; color: #fff; border: 1px solid #333; }
-        button { background-color: #00ffcc; color: #000; font-weight: bold; cursor: pointer; margin-top: 15px; text-transform: uppercase; }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background-color: #121212; color: #ffffff; padding: 16px; margin: 0; }
+        h2 { text-align: center; margin: 10px 0 20px; color: #00ffcc; text-transform: uppercase; letter-spacing: 1px; font-size: 20px; }
+        label { display: block; margin: 12px 0 4px; font-weight: bold; color: #aaaaaa; font-size: 13px; text-transform: uppercase; }
+        .input-group { display: flex; gap: 8px; margin-bottom: 6px; }
+        input, button { padding: 12px 10px; border-radius: 8px; border: none; font-size: 15px; box-sizing: border-box; }
+        input { background-color: #1e1e1e; color: #fff; border: 1px solid #333; width: 100%; text-align: center; }
+        input:focus { border-color: #00ffcc; outline: none; }
+        button { width: 100%; background-color: #00ffcc; color: #000; font-weight: bold; cursor: pointer; margin-top: 15px; text-transform: uppercase; padding: 14px; font-size: 16px; }
         button:active { background-color: #00ccaa; }
         
-        #output { margin-top: 25px; display: none; }
-        .card { background-color: #1e1e1e; border-radius: 8px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #00ffcc; }
-        .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #333; }
+        #output { margin-top: 20px; display: none; }
+        .card { background-color: #1e1e1e; border-radius: 8px; padding: 14px; margin-bottom: 12px; border-left: 4px solid #00ffcc; }
+        .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #2a2a2a; align-items: center; }
         .row:last-child { border-bottom: none; }
-        .header-row { font-size: 12px; color: #888; text-transform: uppercase; margin-bottom: 10px; font-weight: bold; border-bottom: 1px solid #333; padding-bottom: 5px; }
-        .team { font-weight: bold; font-size: 16px; }
-        .data { color: #00ffcc; font-family: monospace; font-size: 16px; font-weight: bold; }
-        .sub-data { color: #fff; font-size: 15px; font-weight: normal; }
-        .highlight { color: #ff3366; font-weight: bold; }
+        .header-row { font-size: 11px; color: #888; text-transform: uppercase; margin-bottom: 8px; font-weight: bold; border-bottom: 1px solid #333; padding-bottom: 4px; letter-spacing: 0.5px; }
+        .team { font-weight: bold; font-size: 15px; }
+        .data { color: #00ffcc; font-family: monospace; font-size: 15px; font-weight: bold; }
+        .sub-data { color: #ddd; font-size: 14px; }
+        .highlight { color: #ff3366; font-weight: bold; font-family: monospace; font-size: 15px; }
         
-        .grid-3 { display: flex; justify-content: space-between; text-align: center; padding-top: 10px; }
+        .grid-3 { display: flex; justify-content: space-between; text-align: center; padding-top: 6px; }
         .grid-box { flex: 1; }
-        .grid-label { display: block; font-size: 12px; color: #888; margin-bottom: 4px; }
-        .grid-value { font-size: 16px; font-weight: bold; color: #00ffcc; }
+        .grid-label { display: block; font-size: 11px; color: #888; margin-bottom: 2px; }
+        .grid-value { font-size: 15px; font-weight: bold; color: #00ffcc; font-family: monospace; }
     </style>
 </head>
 <body>
 
     <h2>SPL Prediction Engine</h2>
 
-    <label>Over/Under Line (T)</label>
-    <input type="number" id="t" step="0.25" placeholder="e.g., 3.25">
+    <label>Over/Under (Line / Over Odds / Under Odds)</label>
+    <div class="input-group">
+        <input type="number" id="ou_line" step="0.25" placeholder="Line (e.g. 2.75)">
+        <input type="number" id="ou_over" step="0.01" placeholder="Over Odds">
+        <input type="number" id="ou_under" step="0.01" placeholder="Under Odds">
+    </div>
 
-    <label>Asian Handicap (H)</label>
-    <input type="number" id="h" step="0.25" placeholder="e.g., 1.0">
-
-    <label>Who is the Favorite? (Lowest 1x2 odds)</label>
-    <select id="fav">
-        <option value="home">Home Team</option>
-        <option value="away">Away Team</option>
-    </select>
+    <label>Asian Handicap Home (Line / Home Odds / Away Odds)</label>
+    <div class="input-group">
+        <input type="number" id="ah_line" step="0.25" placeholder="Home AH (e.g. -1.75)">
+        <input type="number" id="ah_home" step="0.01" placeholder="Home Odds">
+        <input type="number" id="ah_away" step="0.01" placeholder="Away Odds">
+    </div>
 
     <label>1X2 Market Odds (Home / Draw / Away)</label>
-    <div style="display: flex; gap: 10px;">
+    <div class="input-group">
         <input type="number" id="odds1" step="0.01" placeholder="1 (Home)">
         <input type="number" id="oddsX" step="0.01" placeholder="X (Draw)">
         <input type="number" id="odds2" step="0.01" placeholder="2 (Away)">
@@ -55,7 +59,6 @@
     <button onclick="calculate()">Run Matrix</button>
 
     <div id="output">
-        <!-- Base Metrics -->
         <div class="card">
             <div class="header-row">Expected Goals & Clean Sheets</div>
             <div class="row">
@@ -66,13 +69,12 @@
                 <span class="team">Away</span>
                 <span class="data" id="away-data">-</span>
             </div>
-            <div class="row" style="margin-top: 5px; border-top: 1px dashed #333;">
+            <div class="row" style="margin-top: 4px; border-top: 1px dashed #333; padding-top: 8px;">
                 <span class="sub-data">BTTS Probability</span>
                 <span class="highlight" id="btts-data">-</span>
             </div>
         </div>
 
-        <!-- True Match Winner -->
         <div class="card">
             <div class="header-row">True Win Probability (Vig Removed)</div>
             <div class="grid-3">
@@ -91,7 +93,6 @@
             </div>
         </div>
 
-        <!-- Exact Scorelines -->
         <div class="card">
             <div class="header-row">Top 3 Exact Scorelines</div>
             <div class="row">
@@ -114,33 +115,47 @@
         function poisson(k, lambda) { return (Math.pow(lambda, k) * Math.exp(-lambda)) / fact(k); }
 
         function calculate() {
-            const T = parseFloat(document.getElementById('t').value);
-            const H = parseFloat(document.getElementById('h').value);
-            const fav = document.getElementById('fav').value;
+            const ouLine = parseFloat(document.getElementById('ou_line').value);
+            const ouOver = parseFloat(document.getElementById('ou_over').value);
+            const ouUnder = parseFloat(document.getElementById('ou_under').value);
+
+            const ahLine = parseFloat(document.getElementById('ah_line').value);
+            const ahHome = parseFloat(document.getElementById('ah_home').value);
+            const ahAway = parseFloat(document.getElementById('ah_away').value);
+
             const o1 = parseFloat(document.getElementById('odds1').value);
             const oX = parseFloat(document.getElementById('oddsX').value);
             const o2 = parseFloat(document.getElementById('odds2').value);
 
-            if (isNaN(T) || isNaN(H) || isNaN(o1) || isNaN(oX) || isNaN(o2)) {
-                alert("Missing data. Fill all fields before running the matrix.");
+            if ([ouLine, ouOver, ouUnder, ahLine, ahHome, ahAway, o1, oX, o2].some(isNaN)) {
+                alert("Please fill in all 9 fields with valid numbers.");
                 return;
             }
 
-            // Base xG
-            const xgFav = (T + H) / 2;
-            const xgUnd = (T - H) / 2;
-            const xgHome = fav === 'home' ? xgFav : xgUnd;
-            const xgAway = fav === 'home' ? xgUnd : xgFav;
+            // Devig Over/Under to adjust Total Goals (T)
+            const pOver = (1 / ouOver) / ((1 / ouOver) + (1 / ouUnder));
+            const T = ouLine + (pOver - 0.5) * 1.25;
+
+            // Devig Asian Handicap to adjust Goal Difference (H)
+            const pAhHome = (1 / ahHome) / ((1 / ahHome) + (1 / ahAway));
+            const rawH = Math.abs(ahLine) + ((ahLine <= 0 ? pAhHome : (1 - pAhHome)) - 0.5) * 1.25;
+            const homeIsFav = ahLine <= 0;
+
+            const xgFav = (T + rawH) / 2;
+            const xgUnd = Math.max(0.05, (T - rawH) / 2);
+
+            const xgHome = homeIsFav ? xgFav : xgUnd;
+            const xgAway = homeIsFav ? xgUnd : xgFav;
 
             const csHome = Math.exp(-xgAway);
             const csAway = Math.exp(-xgHome);
             const btts = (1 - csHome) * (1 - csAway) * 100;
 
-            document.getElementById('home-data').innerText = `${xgHome.toFixed(2)} xG | ${(csHome*100).toFixed(1)}% CS`;
-            document.getElementById('away-data').innerText = `${xgAway.toFixed(2)} xG | ${(csAway*100).toFixed(1)}% CS`;
+            document.getElementById('home-data').innerText = `${xgHome.toFixed(2)} xG | ${(csHome * 100).toFixed(1)}% CS`;
+            document.getElementById('away-data').innerText = `${xgAway.toFixed(2)} xG | ${(csAway * 100).toFixed(1)}% CS`;
             document.getElementById('btts-data').innerText = `${btts.toFixed(1)}%`;
 
-            // True Odds (Devig)
+            // 1X2 Vig Removal
             const p1 = 1 / o1;
             const pX = 1 / oX;
             const p2 = 1 / o2;
@@ -150,7 +165,7 @@
             document.getElementById('true-draw').innerText = `${((pX / margin) * 100).toFixed(1)}%`;
             document.getElementById('true-away').innerText = `${((p2 / margin) * 100).toFixed(1)}%`;
 
-            // Scoreline Matrix
+            // Exact Score Matrix
             let scores = [];
             for (let h = 0; h <= 6; h++) {
                 for (let a = 0; a <= 6; a++) {
