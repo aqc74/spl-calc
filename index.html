@@ -54,22 +54,36 @@
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 0.4px;
+            gap: 8px;
         }
         label span.opt {
             font-weight: 500;
             color: #777;
             font-size: 11px;
             text-transform: none;
+            text-align: right;
         }
-        .input-group { display: flex; gap: 8px; margin-bottom: 6px; }
+
+        /* Fixed CSS Grid prevents mobile squish */
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .input-group.ah-group {
+            grid-template-columns: 1.25fr 1fr 1fr;
+        }
+
         input {
             background-color: var(--card);
             color: var(--text);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 12px 8px;
+            padding: 12px 6px;
             font-size: 15px;
             width: 100%;
+            min-width: 0;
             text-align: center;
         }
         input:focus { border-color: var(--accent); outline: none; }
@@ -77,16 +91,11 @@
 
         .ah-line-wrap {
             display: flex;
-            flex: 1;
+            width: 100%;
             min-width: 0;
         }
-        .ah-line-wrap input {
-            border-top-left-radius: 0;
-            border-bottom-left-radius: 0;
-            border-left: none;
-        }
         .sign-btn {
-            width: 40px;
+            width: 36px;
             flex-shrink: 0;
             margin: 0;
             padding: 0;
@@ -94,34 +103,43 @@
             border: 1px solid var(--border);
             background: #272727;
             color: var(--accent);
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        .sign-btn:active { background: #333; }
+        .sign-btn:active { background: #353535; }
+        .ah-line-wrap input {
+            flex: 1;
+            width: 0;
+            min-width: 0;
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            border-left: none;
+        }
 
         .chips {
-            display: flex;
-            flex-wrap: wrap;
+            display: grid;
             gap: 5px;
-            margin: 4px 0 4px;
+            margin: 4px 0 6px;
         }
+        .chips.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .chips.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
         .chip {
-            flex: 1 0 auto;
-            min-width: 40px;
             margin: 0;
-            padding: 6px 8px;
+            padding: 7px 4px;
             border-radius: 6px;
             border: 1px solid #2e2e2e;
             background: var(--card-2);
             color: #aaa;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 600;
             font-family: monospace;
             cursor: pointer;
+            text-align: center;
         }
         .chip.active {
             border-color: var(--accent);
@@ -302,26 +320,6 @@
         .grid-label { display: block; font-size: 11px; color: #888; margin-bottom: 2px; }
         .grid-value { font-size: 15px; font-weight: 700; color: var(--accent); font-family: monospace; }
         .grid-sub { display: block; font-size: 10px; color: #777; font-family: monospace; margin-top: 2px; }
-
-        details.notes {
-            margin-top: 14px;
-            background: var(--card-2);
-            border: 1px solid #2b2b2b;
-            border-radius: 8px;
-            padding: 10px 12px;
-            font-size: 12px;
-            color: #aaa;
-        }
-        details.notes summary {
-            cursor: pointer;
-            font-weight: 700;
-            color: #bbb;
-            text-transform: uppercase;
-            font-size: 11px;
-            letter-spacing: 0.5px;
-        }
-        details.notes p { margin: 8px 0 4px; line-height: 1.45; }
-        details.notes strong { color: #e0e0e0; }
     </style>
 </head>
 <body>
@@ -346,11 +344,12 @@
         <span class="opt">Line / Over / Under</span>
     </label>
     <div class="input-group">
-        <input type="text" inputmode="decimal" autocomplete="off" id="ou_line" placeholder="Line (e.g. 2.75)">
+        <input type="text" inputmode="decimal" autocomplete="off" id="ou_line" placeholder="Line">
         <input type="text" inputmode="decimal" autocomplete="off" id="ou_over" placeholder="Over Odds">
         <input type="text" inputmode="decimal" autocomplete="off" id="ou_under" placeholder="Under Odds">
     </div>
-    <div class="chips" id="ou-chips">
+    <div class="chips cols-4" id="ou-chips">
+        <button type="button" class="chip" data-val="2">2.0</button>
         <button type="button" class="chip" data-val="2.25">2.25</button>
         <button type="button" class="chip" data-val="2.5">2.5</button>
         <button type="button" class="chip" data-val="2.75">2.75</button>
@@ -363,25 +362,27 @@
     <!-- 3. AH -->
     <label>
         <span>3. Asian Handicap (Home)</span>
-        <span class="opt">Optional &mdash; leave blank for 6-box rush</span>
+        <span class="opt">Optional &mdash; tap &plusmn; to flip sign</span>
     </label>
-    <div class="input-group">
+    <div class="input-group ah-group">
         <div class="ah-line-wrap">
             <button type="button" class="sign-btn" id="ah-sign-btn" aria-label="Toggle minus sign">&plusmn;</button>
-            <input type="text" inputmode="decimal" autocomplete="off" id="ah_line" placeholder="-0.5">
+            <input type="text" inputmode="decimal" autocomplete="off" id="ah_line" placeholder="Line">
         </div>
         <input type="text" inputmode="decimal" autocomplete="off" id="ah_home" placeholder="Home Odds">
         <input type="text" inputmode="decimal" autocomplete="off" id="ah_away" placeholder="Away Odds">
     </div>
-    <div class="chips" id="ah-chips">
-        <button type="button" class="chip" data-val="-2">-2.0</button>
-        <button type="button" class="chip" data-val="-1.5">-1.5</button>
-        <button type="button" class="chip" data-val="-1">-1.0</button>
-        <button type="button" class="chip" data-val="-0.5">-0.5</button>
-        <button type="button" class="chip" data-val="-0.25">-0.25</button>
-        <button type="button" class="chip" data-val="0">0</button>
-        <button type="button" class="chip" data-val="0.25">+0.25</button>
-        <button type="button" class="chip" data-val="0.5">+0.5</button>
+    <div class="chips cols-5" id="ah-chips">
+        <button type="button" class="chip" data-mag="0">0</button>
+        <button type="button" class="chip" data-mag="0.25">-0.25</button>
+        <button type="button" class="chip" data-mag="0.5">-0.5</button>
+        <button type="button" class="chip" data-mag="0.75">-0.75</button>
+        <button type="button" class="chip" data-mag="1">-1.0</button>
+        <button type="button" class="chip" data-mag="1.25">-1.25</button>
+        <button type="button" class="chip" data-mag="1.5">-1.5</button>
+        <button type="button" class="chip" data-mag="2">-2.0</button>
+        <button type="button" class="chip" data-mag="2.5">-2.5</button>
+        <button type="button" class="chip" data-mag="3">-3.0</button>
     </div>
 
     <div class="action-row">
@@ -484,19 +485,12 @@
         </div>
     </div>
 
-    <details class="notes">
-        <summary>SPL Team Profile Cheat Sheet (Dec 21, 2026 Snapshot)</summary>
-        <p><strong>Top-5 Chalk Core (GF:GA, GP):</strong> Al-Hilal (41:12, 15) &middot; Al-Nassr (37:17, 16) &middot; Al-Qadsiah (42:15, 16) &middot; Al-Ahli (40:24, 16) &middot; Al-Ittihad (27:14, 15).</p>
-        <p><strong>Low-Block / Low-Scoring:</strong> Abha (9:24, 16 &middot; 5 draws) &middot; Al-Taawoun (11:24, 16 &middot; 6 draws). Avoid forcing wild 4-0s off raw line steam alone.</p>
-        <p><strong>Leaky Sieves (31+ GA):</strong> Al-Riyadh (13:34, 15) &middot; Al-Fateh (14:32, 16) &middot; Al-Hazem (22:31, 16) &middot; Al-Khaleej (19:31, 16 &middot; 7 draws) &middot; Al-Faisaly (19:31, 16) &middot; Al-Kholood (27:32, 16 &middot; open games).</p>
-        <p style="color:#777;">Static reference &mdash; manually cross-check injuries, rotation, and updated form before locking.</p>
-    </details>
-
     <script>
         const MAX_G = 14;          // Matrix tail ceiling (0..14 per team)
         const MAX_CAND = 8;        // Candidate prediction ceiling (0..8 per team)
         const DC_RHO = -0.05;      // Mild Dixon-Coles low-score correlation
         const CHASE_GAP = 0.08;    // Max EV tax allowed for Chase Leverage swing
+        let ahSign = -1;           // Default AH chip sign (-1 = Home fav, +1 = Away fav)
 
         function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
 
@@ -512,6 +506,73 @@
             if (Math.abs(n) < 1e-9) return '0';
             const clean = Number(n.toFixed(2));
             return clean > 0 ? `+${clean}` : `${clean}`;
+        }
+
+        function fmtMagLabel(mag, sign) {
+            if (mag === 0) return '0';
+            const txt = Number.isInteger(mag) ? `${mag}.0` : `${mag}`;
+            return sign < 0 ? `-${txt}` : `+${txt}`;
+        }
+
+        function updateAhChipLabels() {
+            document.querySelectorAll('#ah-chips .chip').forEach(btn => {
+                const mag = parseFloat(btn.dataset.mag);
+                btn.textContent = fmtMagLabel(mag, ahSign);
+            });
+            syncAhChips();
+        }
+
+        function syncOuChips() {
+            const num = parseDecimal(document.getElementById('ou_line').value);
+            document.querySelectorAll('#ou-chips .chip').forEach(btn => {
+                const cv = parseFloat(btn.dataset.val);
+                btn.classList.toggle('active', num !== null && Math.abs(num - cv) < 1e-6);
+            });
+        }
+
+        function syncAhChips() {
+            const num = parseDecimal(document.getElementById('ah_line').value);
+            document.querySelectorAll('#ah-chips .chip').forEach(btn => {
+                const mag = parseFloat(btn.dataset.mag);
+                const target = mag === 0 ? 0 : ahSign * mag;
+                btn.classList.toggle('active', num !== null && Math.abs(num - target) < 1e-6);
+            });
+        }
+
+        function autoSignFrom1X2() {
+            const o1 = parseDecimal(document.getElementById('odds1').value);
+            const o2 = parseDecimal(document.getElementById('odds2').value);
+            const ahVal = document.getElementById('ah_line').value.trim();
+            if (o1 !== null && o2 !== null && o1 > 1 && o2 > 1 && ahVal === '') {
+                ahSign = o2 < o1 ? 1 : -1;
+                updateAhChipLabels();
+            }
+        }
+
+        function toggleAhSign() {
+            const el = document.getElementById('ah_line');
+            const v = el.value.trim().replace(/\u2212/g, '-');
+            ahSign = -ahSign;
+
+            if (v === '' || v === '-' || v === '+') {
+                el.value = ahSign < 0 ? '-' : '+';
+            } else {
+                const n = parseDecimal(v);
+                if (n !== null && Math.abs(n) < 1e-9) {
+                    el.value = '0';
+                } else if (v.startsWith('-')) {
+                    el.value = '+' + v.slice(1);
+                    ahSign = 1;
+                } else if (v.startsWith('+')) {
+                    el.value = '-' + v.slice(1);
+                    ahSign = -1;
+                } else {
+                    el.value = '-' + v;
+                    ahSign = -1;
+                }
+            }
+            updateAhChipLabels();
+            el.focus();
         }
 
         function poissonDist(lambda, maxG) {
@@ -555,7 +616,6 @@
             return mat;
         }
 
-        // Exact Asian quarter / half / whole line vig-removed win share
         function fairLineProb(mat, line, isOver) {
             const rounded = Math.round(line * 4) / 4;
             const l1 = Math.floor(rounded * 2) / 2;
@@ -692,7 +752,7 @@
                     return {
                         label: 'Chase · Stay Floor',
                         score: top.score,
-                        meta: `Draw >0.08 behind`,
+                        meta: 'Draw >0.08 behind',
                         note: altWin ? `Keep ${top.score} (closest alt: ${altWin.score} at -${(top.ev - altWin.ev).toFixed(2)} EV).` : 'Stay on Pure EV.'
                     };
                 } else {
@@ -746,7 +806,6 @@
                 return { label: 'Chase Leverage', score: top.score, meta: 'Pure EV holds clean', note: 'No better chalk margin inside 0.08 EV.' };
             }
 
-            // Moderate favorite (0.48 - 0.60)
             const drawAlt = within.find(s => s.sign === 0);
             if (drawAlt && top.sign !== 0) {
                 const gap = top.ev - drawAlt.ev;
@@ -803,44 +862,14 @@
                 btn.className = 'inline-fix-btn';
                 btn.textContent = `Flip Home AH to ${fmtLine(fixAhVal)} & Re-run`;
                 btn.addEventListener('click', () => {
-                    document.getElementById('ah_line').value = String(Number(fixAhVal.toFixed(2)));
-                    syncChips('ah-chips', document.getElementById('ah_line').value);
+                    document.getElementById('ah_line').value = fmtLine(fixAhVal);
+                    ahSign = fixAhVal < 0 ? -1 : 1;
+                    updateAhChipLabels();
                     calculate();
                 });
                 warn.appendChild(btn);
             }
             warn.style.display = 'block';
-        }
-
-        function syncChips(groupId, rawVal) {
-            const num = parseDecimal(rawVal);
-            document.querySelectorAll(`#${groupId} .chip`).forEach(btn => {
-                const cv = parseFloat(btn.dataset.val);
-                btn.classList.toggle('active', num !== null && Math.abs(num - cv) < 1e-6);
-            });
-        }
-
-        function toggleAhSign() {
-            const el = document.getElementById('ah_line');
-            const v = el.value.trim().replace(/\u2212/g, '-');
-            if (v === '') {
-                el.value = '-';
-            } else if (v === '-') {
-                el.value = '';
-            } else {
-                const n = parseDecimal(v);
-                if (n !== null && Math.abs(n) < 1e-9) {
-                    el.value = '0';
-                } else if (v.startsWith('-')) {
-                    el.value = v.slice(1);
-                } else if (v.startsWith('+')) {
-                    el.value = '-' + v.slice(1);
-                } else {
-                    el.value = '-' + v;
-                }
-            }
-            syncChips('ah-chips', el.value);
-            el.focus();
         }
 
         function calculate() {
@@ -854,9 +883,13 @@
             const ouOver = parseDecimal(document.getElementById('ou_over').value);
             const ouUnder = parseDecimal(document.getElementById('ou_under').value);
 
-            const ahLineRaw = document.getElementById('ah_line').value.trim();
+            let ahLineRaw = document.getElementById('ah_line').value.trim();
             const ahHomeRaw = document.getElementById('ah_home').value.trim();
             const ahAwayRaw = document.getElementById('ah_away').value.trim();
+
+            if ((ahLineRaw === '-' || ahLineRaw === '+') && !ahHomeRaw && !ahAwayRaw) {
+                ahLineRaw = '';
+            }
             const ahFilledCount = [ahLineRaw, ahHomeRaw, ahAwayRaw].filter(Boolean).length;
 
             if ([o1, oX, o2, ouLine, ouOver, ouUnder].some(v => v === null)) {
@@ -876,14 +909,12 @@
                 return;
             }
 
-            // 1X2 Devig (proportional)
             const inv1 = 1 / o1, invX = 1 / oX, inv2 = 1 / o2;
             const margin = inv1 + invX + inv2;
             const trueH = inv1 / margin;
             const trueD = invX / margin;
             const trueA = inv2 / margin;
 
-            // O/U Devig
             const pOver = (1 / ouOver) / ((1 / ouOver) + (1 / ouUnder));
 
             const warnings = [];
@@ -915,7 +946,6 @@
                     warnings.push(`AH line ${ahLine} evaluated at nearest quarter line (${Math.round(ahLine * 4) / 4}).`);
                 }
 
-                // Sign-sanity guard vs 1X2
                 if (trueH - trueA > 0.08 && ahLine > 0) {
                     warnings.push(`SIGN CHECK: 1X2 favors Home (${(trueH * 100).toFixed(1)}% vs ${(trueA * 100).toFixed(1)}%), but Home AH is ${fmtLine(ahLine)}. Missing minus sign?`);
                     fixAhVal = -ahLine;
@@ -935,7 +965,6 @@
             const mat = buildMatrix(xgH, xgA);
             const mod1x2 = model1X2(mat);
 
-            // Clean sheets & BTTS straight from normalized Dixon-Coles matrix
             let csHome = 0, csAway = 0, btts = 0;
             const gdMass = {};
             for (let h = 0; h <= MAX_G; h++) {
@@ -949,7 +978,6 @@
                 }
             }
 
-            // Score EV & Exact matrices
             const allScores = [];
             for (let h = 0; h <= MAX_CAND; h++) {
                 for (let a = 0; a <= MAX_CAND; a++) {
@@ -975,13 +1003,11 @@
             const evSorted = [...allScores].sort((x, y) => (y.ev - x.ev) || (y.prob - x.prob));
             const rawSorted = [...allScores].sort((x, y) => y.prob - x.prob);
 
-            // 1X2 divergence alert (when AH is used and model disagrees sharply)
             if (ahFilledCount === 3 && Math.abs(mod1x2.pH - trueH) > 0.06) {
                 warnings.push(`Model Home win (${(mod1x2.pH * 100).toFixed(1)}%) differs from 1X2 devig (${(trueH * 100).toFixed(1)}%) by >6% — double-check lineups/odds.`);
             }
             showWarnings(warnings, fixAhVal);
 
-            // Match tier badge
             const favProb = Math.max(trueH, trueA);
             const tier = classifyTier(favProb, xgH + xgA);
             const badgeEl = document.getElementById('tier-badge');
@@ -989,7 +1015,6 @@
             badgeEl.className = `tier-badge ${tier.cls}`;
             document.getElementById('tier-note').textContent = tier.note;
 
-            // Dual Strategy cards
             const top = evSorted[0];
             document.getElementById('ev-lock-score').textContent = top.score;
             document.getElementById('ev-lock-meta').textContent = `${top.ev.toFixed(2)} EV · ${top.prob.toFixed(1)}%`;
@@ -1002,7 +1027,6 @@
             document.getElementById('chase-meta').textContent = chase.meta;
             document.getElementById('chase-note').textContent = chase.note;
 
-            // Top 5 EV List
             const evList = document.getElementById('ev-list');
             evList.innerHTML = '';
             evSorted.slice(0, 5).forEach((s, idx) => {
@@ -1020,13 +1044,11 @@
                 evList.appendChild(row);
             });
 
-            // xG / CS / BTTS
             document.getElementById('solve-mode-tag').textContent = solveTag;
             document.getElementById('home-data').textContent = `${xgH.toFixed(2)} xG | ${(csHome * 100).toFixed(1)}% CS`;
             document.getElementById('away-data').textContent = `${xgA.toFixed(2)} xG | ${(csAway * 100).toFixed(1)}% CS`;
             document.getElementById('btts-data').textContent = `${(btts * 100).toFixed(1)}%`;
 
-            // 1X2 Devig vs Model
             document.getElementById('true-home').textContent = `${(trueH * 100).toFixed(1)}%`;
             document.getElementById('true-draw').textContent = `${(trueD * 100).toFixed(1)}%`;
             document.getElementById('true-away').textContent = `${(trueA * 100).toFixed(1)}%`;
@@ -1034,7 +1056,6 @@
             document.getElementById('mod-draw').textContent = `M: ${(mod1x2.pD * 100).toFixed(1)}%`;
             document.getElementById('mod-away').textContent = `M: ${(mod1x2.pA * 100).toFixed(1)}%`;
 
-            // Raw exact top 3
             for (let i = 0; i < 3; i++) {
                 document.getElementById(`score-${i + 1}`).textContent = `${rawSorted[i].score} (${rawSorted[i].prob.toFixed(1)}%)`;
             }
@@ -1046,8 +1067,9 @@
             ['odds1', 'oddsX', 'odds2', 'ou_line', 'ou_over', 'ou_under', 'ah_line', 'ah_home', 'ah_away'].forEach(id => {
                 document.getElementById(id).value = '';
             });
-            syncChips('ou-chips', '');
-            syncChips('ah-chips', '');
+            ahSign = -1;
+            updateAhChipLabels();
+            syncOuChips();
             clearBanners();
             document.getElementById('output').style.display = 'none';
             document.getElementById('odds1').focus();
@@ -1058,26 +1080,40 @@
         document.getElementById('clear-btn').addEventListener('click', clearAll);
         document.getElementById('ah-sign-btn').addEventListener('click', toggleAhSign);
 
+        document.getElementById('odds1').addEventListener('input', autoSignFrom1X2);
+        document.getElementById('odds2').addEventListener('input', autoSignFrom1X2);
+
         document.querySelectorAll('#ou-chips .chip').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.getElementById('ou_line').value = btn.dataset.val;
-                syncChips('ou-chips', btn.dataset.val);
+                syncOuChips();
             });
         });
+
         document.querySelectorAll('#ah-chips .chip').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.getElementById('ah_line').value = btn.dataset.val;
-                syncChips('ah-chips', btn.dataset.val);
+                const mag = parseFloat(btn.dataset.mag);
+                const val = mag === 0 ? '0' : (ahSign < 0 ? `-${mag}` : `+${mag}`);
+                document.getElementById('ah_line').value = val;
+                syncAhChips();
             });
         });
-        document.getElementById('ou_line').addEventListener('input', e => syncChips('ou-chips', e.target.value));
-        document.getElementById('ah_line').addEventListener('input', e => syncChips('ah-chips', e.target.value));
+
+        document.getElementById('ou_line').addEventListener('input', syncOuChips);
+        document.getElementById('ah_line').addEventListener('input', () => {
+            const raw = document.getElementById('ah_line').value.trim().replace(/\u2212/g, '-');
+            if (raw.startsWith('+')) { ahSign = 1; updateAhChipLabels(); }
+            else if (raw.startsWith('-')) { ahSign = -1; updateAhChipLabels(); }
+            else { syncAhChips(); }
+        });
 
         document.querySelectorAll('input').forEach(inp => {
             inp.addEventListener('keydown', e => {
                 if (e.key === 'Enter') calculate();
             });
         });
+
+        updateAhChipLabels();
     </script>
 </body>
 </html>
