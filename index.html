@@ -2,65 +2,430 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SPL Syndicate Engine</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background-color: #121212; color: #ffffff; padding: 16px; margin: 0; }
-        h2 { text-align: center; margin: 10px 0 20px; color: #00ffcc; text-transform: uppercase; letter-spacing: 1px; font-size: 20px; }
-        label { display: block; margin: 12px 0 4px; font-weight: bold; color: #aaaaaa; font-size: 13px; text-transform: uppercase; }
+        :root {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --card-2: #161616;
+            --border: #333;
+            --divider: #2a2a2a;
+            --text: #ffffff;
+            --muted: #9a9a9a;
+            --accent: #00ffcc;
+            --accent-dark: #00ccaa;
+            --chase: #ffb84d;
+            --danger: #ff4d6d;
+            --btts: #ff3366;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 14px;
+            margin: 0 auto;
+            max-width: 520px;
+        }
+        h2 {
+            text-align: center;
+            margin: 6px 0 4px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 20px;
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 14px;
+        }
+        label {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin: 12px 0 5px;
+            font-weight: 700;
+            color: #bbb;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        label span.opt {
+            font-weight: 500;
+            color: #777;
+            font-size: 11px;
+            text-transform: none;
+        }
         .input-group { display: flex; gap: 8px; margin-bottom: 6px; }
-        input, button { padding: 12px 10px; border-radius: 8px; border: none; font-size: 15px; box-sizing: border-box; }
-        input { background-color: #1e1e1e; color: #fff; border: 1px solid #333; width: 100%; text-align: center; }
-        input:focus { border-color: #00ffcc; outline: none; }
-        button { width: 100%; background-color: #00ffcc; color: #000; font-weight: bold; cursor: pointer; margin-top: 15px; text-transform: uppercase; padding: 14px; font-size: 16px; }
-        button:active { background-color: #00ccaa; }
-        
-        #output { margin-top: 20px; display: none; }
-        .card { background-color: #1e1e1e; border-radius: 8px; padding: 14px; margin-bottom: 12px; border-left: 4px solid #00ffcc; }
-        .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #2a2a2a; align-items: center; }
+        input {
+            background-color: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 8px;
+            font-size: 15px;
+            width: 100%;
+            text-align: center;
+        }
+        input:focus { border-color: var(--accent); outline: none; }
+        input::placeholder { color: #666; font-size: 13px; }
+
+        .ah-line-wrap {
+            display: flex;
+            flex: 1;
+            min-width: 0;
+        }
+        .ah-line-wrap input {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            border-left: none;
+        }
+        .sign-btn {
+            width: 40px;
+            flex-shrink: 0;
+            margin: 0;
+            padding: 0;
+            border-radius: 8px 0 0 8px;
+            border: 1px solid var(--border);
+            background: #272727;
+            color: var(--accent);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sign-btn:active { background: #333; }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 4px 0 4px;
+        }
+        .chip {
+            flex: 1 0 auto;
+            min-width: 40px;
+            margin: 0;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid #2e2e2e;
+            background: var(--card-2);
+            color: #aaa;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: monospace;
+            cursor: pointer;
+        }
+        .chip.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(0, 255, 204, 0.08);
+        }
+
+        .action-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .btn-primary {
+            flex: 3;
+            background-color: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            padding: 14px;
+            font-size: 15px;
+            letter-spacing: 0.5px;
+        }
+        .btn-primary:active { background-color: var(--accent-dark); }
+        .btn-clear {
+            flex: 1;
+            background-color: var(--card);
+            color: #bbb;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            padding: 14px 8px;
+            font-size: 13px;
+        }
+        .btn-clear:active { background-color: #2a2a2a; }
+
+        .banner {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .banner.error {
+            background: rgba(255, 77, 109, 0.12);
+            border: 1px solid var(--danger);
+            color: #ff99ab;
+        }
+        .banner.warn {
+            background: rgba(255, 184, 77, 0.12);
+            border: 1px solid var(--chase);
+            color: #ffd699;
+        }
+        .inline-fix-btn {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 7px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--chase);
+            background: rgba(255, 184, 77, 0.18);
+            color: #ffe0b2;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #output { margin-top: 16px; display: none; }
+
+        .tier-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+        .tier-badge {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 8px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+        .tier-a1 { background: rgba(0, 255, 204, 0.14); color: var(--accent); border: 1px solid rgba(0, 255, 204, 0.35); }
+        .tier-a2 { background: rgba(255, 184, 77, 0.14); color: var(--chase); border: 1px solid rgba(255, 184, 77, 0.35); }
+        .tier-b { background: rgba(255, 77, 109, 0.14); color: #ff8099; border: 1px solid rgba(255, 77, 109, 0.35); }
+        .tier-note { font-size: 11px; color: #bbb; text-align: right; line-height: 1.3; }
+
+        .dual-grid {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .strategy-card {
+            flex: 1;
+            min-width: 0;
+            background: var(--card);
+            border-radius: 8px;
+            padding: 12px;
+            border-top: 3px solid var(--accent);
+        }
+        .strategy-card.chase { border-top-color: var(--chase); }
+        .strat-label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+        .strategy-card.chase .strat-label { color: var(--chase); }
+        .strat-score {
+            font-size: 26px;
+            font-weight: 900;
+            font-family: monospace;
+            line-height: 1.1;
+            margin: 2px 0 4px;
+        }
+        .strat-meta {
+            font-size: 12px;
+            color: #ddd;
+            font-family: monospace;
+            margin-bottom: 4px;
+        }
+        .strat-note {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.3;
+        }
+
+        .card {
+            background-color: var(--card);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--accent);
+        }
+        .card.subtle { border-left-color: #555; }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--divider);
+            align-items: center;
+            gap: 8px;
+        }
         .row:last-child { border-bottom: none; }
-        .header-row { font-size: 11px; color: #888; text-transform: uppercase; margin-bottom: 8px; font-weight: bold; border-bottom: 1px solid #333; padding-bottom: 4px; letter-spacing: 0.5px; }
-        .team { font-weight: bold; font-size: 15px; }
-        .data { color: #00ffcc; font-family: monospace; font-size: 15px; font-weight: bold; }
-        .sub-data { color: #ddd; font-size: 14px; }
-        .highlight { color: #ff3366; font-weight: bold; font-family: monospace; font-size: 15px; }
-        
-        .grid-3 { display: flex; justify-content: space-between; text-align: center; padding-top: 6px; }
+        .team { font-weight: 700; font-size: 14px; }
+        .data { color: var(--accent); font-family: monospace; font-size: 14px; font-weight: 700; text-align: right; }
+        .sub-data { color: #ccc; font-size: 13px; }
+        .dim { color: #888; font-size: 11px; font-family: monospace; font-weight: 400; }
+        .highlight { color: var(--btts); font-weight: 700; font-family: monospace; font-size: 15px; }
+
+        .grid-3 { display: flex; justify-content: space-between; text-align: center; padding-top: 4px; }
         .grid-box { flex: 1; }
         .grid-label { display: block; font-size: 11px; color: #888; margin-bottom: 2px; }
-        .grid-value { font-size: 15px; font-weight: bold; color: #00ffcc; font-family: monospace; }
+        .grid-value { font-size: 15px; font-weight: 700; color: var(--accent); font-family: monospace; }
+        .grid-sub { display: block; font-size: 10px; color: #777; font-family: monospace; margin-top: 2px; }
+
+        details.notes {
+            margin-top: 14px;
+            background: var(--card-2);
+            border: 1px solid #2b2b2b;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: #aaa;
+        }
+        details.notes summary {
+            cursor: pointer;
+            font-weight: 700;
+            color: #bbb;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+        details.notes p { margin: 8px 0 4px; line-height: 1.45; }
+        details.notes strong { color: #e0e0e0; }
     </style>
 </head>
 <body>
 
     <h2>SPL Prediction Engine</h2>
+    <div class="subtitle">Pops 3.0 / 1.5 / 1.0 EV &middot; Chase &Delta; &le; 0.08 &middot; Dixon-Coles Poisson</div>
 
-    <label>Over/Under (Line / Over Odds / Under Odds)</label>
+    <!-- 1. 1X2 -->
+    <label>
+        <span>1. 1X2 Market Odds</span>
+        <span class="opt">Home / Draw / Away</span>
+    </label>
     <div class="input-group">
-        <input type="number" id="ou_line" step="0.25" placeholder="Line (e.g. 2.75)">
-        <input type="number" id="ou_over" step="0.01" placeholder="Over Odds">
-        <input type="number" id="ou_under" step="0.01" placeholder="Under Odds">
+        <input type="text" inputmode="decimal" autocomplete="off" id="odds1" placeholder="1 (Home)">
+        <input type="text" inputmode="decimal" autocomplete="off" id="oddsX" placeholder="X (Draw)">
+        <input type="text" inputmode="decimal" autocomplete="off" id="odds2" placeholder="2 (Away)">
     </div>
 
-    <label>Asian Handicap Home (Line / Home Odds / Away Odds)</label>
+    <!-- 2. O/U -->
+    <label>
+        <span>2. Over / Under</span>
+        <span class="opt">Line / Over / Under</span>
+    </label>
     <div class="input-group">
-        <input type="number" id="ah_line" step="0.25" placeholder="Home AH (e.g. -1.75)">
-        <input type="number" id="ah_home" step="0.01" placeholder="Home Odds">
-        <input type="number" id="ah_away" step="0.01" placeholder="Away Odds">
+        <input type="text" inputmode="decimal" autocomplete="off" id="ou_line" placeholder="Line (e.g. 2.75)">
+        <input type="text" inputmode="decimal" autocomplete="off" id="ou_over" placeholder="Over Odds">
+        <input type="text" inputmode="decimal" autocomplete="off" id="ou_under" placeholder="Under Odds">
+    </div>
+    <div class="chips" id="ou-chips">
+        <button type="button" class="chip" data-val="2.25">2.25</button>
+        <button type="button" class="chip" data-val="2.5">2.5</button>
+        <button type="button" class="chip" data-val="2.75">2.75</button>
+        <button type="button" class="chip" data-val="3">3.0</button>
+        <button type="button" class="chip" data-val="3.25">3.25</button>
+        <button type="button" class="chip" data-val="3.5">3.5</button>
+        <button type="button" class="chip" data-val="4">4.0</button>
     </div>
 
-    <label>1X2 Market Odds (Home / Draw / Away)</label>
+    <!-- 3. AH -->
+    <label>
+        <span>3. Asian Handicap (Home)</span>
+        <span class="opt">Optional &mdash; leave blank for 6-box rush</span>
+    </label>
     <div class="input-group">
-        <input type="number" id="odds1" step="0.01" placeholder="1 (Home)">
-        <input type="number" id="oddsX" step="0.01" placeholder="X (Draw)">
-        <input type="number" id="odds2" step="0.01" placeholder="2 (Away)">
+        <div class="ah-line-wrap">
+            <button type="button" class="sign-btn" id="ah-sign-btn" aria-label="Toggle minus sign">&plusmn;</button>
+            <input type="text" inputmode="decimal" autocomplete="off" id="ah_line" placeholder="-0.5">
+        </div>
+        <input type="text" inputmode="decimal" autocomplete="off" id="ah_home" placeholder="Home Odds">
+        <input type="text" inputmode="decimal" autocomplete="off" id="ah_away" placeholder="Away Odds">
+    </div>
+    <div class="chips" id="ah-chips">
+        <button type="button" class="chip" data-val="-2">-2.0</button>
+        <button type="button" class="chip" data-val="-1.5">-1.5</button>
+        <button type="button" class="chip" data-val="-1">-1.0</button>
+        <button type="button" class="chip" data-val="-0.5">-0.5</button>
+        <button type="button" class="chip" data-val="-0.25">-0.25</button>
+        <button type="button" class="chip" data-val="0">0</button>
+        <button type="button" class="chip" data-val="0.25">+0.25</button>
+        <button type="button" class="chip" data-val="0.5">+0.5</button>
     </div>
 
-    <button onclick="calculate()">Run Matrix</button>
+    <div class="action-row">
+        <button type="button" class="btn-primary" id="run-btn">Run Matrix</button>
+        <button type="button" class="btn-clear" id="clear-btn">Clear</button>
+    </div>
+
+    <div class="banner error" id="error-banner"></div>
+    <div class="banner warn" id="warn-banner"></div>
 
     <div id="output">
+        <div class="tier-bar">
+            <span class="tier-badge tier-a1" id="tier-badge">-</span>
+            <span class="tier-note" id="tier-note">-</span>
+        </div>
+
+        <div class="dual-grid">
+            <div class="strategy-card">
+                <div class="strat-label">Pure EV Lock (PL)</div>
+                <div class="strat-score" id="ev-lock-score">-</div>
+                <div class="strat-meta" id="ev-lock-meta">-</div>
+                <div class="strat-note" id="ev-lock-note">-</div>
+            </div>
+            <div class="strategy-card chase">
+                <div class="strat-label" id="chase-label">Chase Leverage</div>
+                <div class="strat-score" id="chase-score">-</div>
+                <div class="strat-meta" id="chase-meta">-</div>
+                <div class="strat-note" id="chase-note">-</div>
+            </div>
+        </div>
+
         <div class="card">
-            <div class="header-row">Expected Goals & Clean Sheets</div>
+            <div class="header-row">
+                <span>Top 5 Picks by Pops EV</span>
+                <span>EV &middot; Exact % &middot; GD Band</span>
+            </div>
+            <div id="ev-list"></div>
+        </div>
+
+        <div class="card">
+            <div class="header-row">
+                <span>Expected Goals &amp; Clean Sheets</span>
+                <span id="solve-mode-tag">-</span>
+            </div>
             <div class="row">
                 <span class="team">Home</span>
                 <span class="data" id="home-data">-</span>
@@ -76,110 +441,643 @@
         </div>
 
         <div class="card">
-            <div class="header-row">True Win Probability (Vig Removed)</div>
+            <div class="header-row">
+                <span>True Win Probability</span>
+                <span>1X2 Devig vs Model</span>
+            </div>
             <div class="grid-3">
                 <div class="grid-box">
                     <span class="grid-label">Home</span>
                     <span class="grid-value" id="true-home">-</span>
+                    <span class="grid-sub" id="mod-home">-</span>
                 </div>
                 <div class="grid-box">
                     <span class="grid-label">Draw</span>
                     <span class="grid-value" id="true-draw">-</span>
+                    <span class="grid-sub" id="mod-draw">-</span>
                 </div>
                 <div class="grid-box">
                     <span class="grid-label">Away</span>
                     <span class="grid-value" id="true-away">-</span>
+                    <span class="grid-sub" id="mod-away">-</span>
                 </div>
             </div>
         </div>
 
-        <div class="card">
-            <div class="header-row">Top 3 Exact Scorelines</div>
+        <div class="card subtle">
+            <div class="header-row">
+                <span>Top 3 Raw Exact Scorelines</span>
+                <span>For Reference Only</span>
+            </div>
             <div class="row">
-                <span class="sub-data" style="color:#aaa;">1st Most Likely</span>
+                <span class="sub-data">1st Most Likely</span>
                 <span class="data" id="score-1">-</span>
             </div>
             <div class="row">
-                <span class="sub-data" style="color:#aaa;">2nd Most Likely</span>
+                <span class="sub-data">2nd Most Likely</span>
                 <span class="data" id="score-2">-</span>
             </div>
             <div class="row">
-                <span class="sub-data" style="color:#aaa;">3rd Most Likely</span>
+                <span class="sub-data">3rd Most Likely</span>
                 <span class="data" id="score-3">-</span>
             </div>
         </div>
     </div>
 
+    <details class="notes">
+        <summary>SPL Team Profile Cheat Sheet (Dec 21, 2026 Snapshot)</summary>
+        <p><strong>Top-5 Chalk Core (GF:GA, GP):</strong> Al-Hilal (41:12, 15) &middot; Al-Nassr (37:17, 16) &middot; Al-Qadsiah (42:15, 16) &middot; Al-Ahli (40:24, 16) &middot; Al-Ittihad (27:14, 15).</p>
+        <p><strong>Low-Block / Low-Scoring:</strong> Abha (9:24, 16 &middot; 5 draws) &middot; Al-Taawoun (11:24, 16 &middot; 6 draws). Avoid forcing wild 4-0s off raw line steam alone.</p>
+        <p><strong>Leaky Sieves (31+ GA):</strong> Al-Riyadh (13:34, 15) &middot; Al-Fateh (14:32, 16) &middot; Al-Hazem (22:31, 16) &middot; Al-Khaleej (19:31, 16 &middot; 7 draws) &middot; Al-Faisaly (19:31, 16) &middot; Al-Kholood (27:32, 16 &middot; open games).</p>
+        <p style="color:#777;">Static reference &mdash; manually cross-check injuries, rotation, and updated form before locking.</p>
+    </details>
+
     <script>
-        function fact(n) { return (n === 0 || n === 1) ? 1 : n * fact(n - 1); }
-        function poisson(k, lambda) { return (Math.pow(lambda, k) * Math.exp(-lambda)) / fact(k); }
+        const MAX_G = 14;          // Matrix tail ceiling (0..14 per team)
+        const MAX_CAND = 8;        // Candidate prediction ceiling (0..8 per team)
+        const DC_RHO = -0.05;      // Mild Dixon-Coles low-score correlation
+        const CHASE_GAP = 0.08;    // Max EV tax allowed for Chase Leverage swing
+
+        function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+
+        function parseDecimal(raw) {
+            if (typeof raw !== 'string') return null;
+            const s = raw.trim().replace(/,/g, '.').replace(/\u2212/g, '-');
+            if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+            const n = parseFloat(s);
+            return Number.isFinite(n) ? n : null;
+        }
+
+        function fmtLine(n) {
+            if (Math.abs(n) < 1e-9) return '0';
+            const clean = Number(n.toFixed(2));
+            return clean > 0 ? `+${clean}` : `${clean}`;
+        }
+
+        function poissonDist(lambda, maxG) {
+            const arr = new Float64Array(maxG + 1);
+            arr[0] = Math.exp(-lambda);
+            for (let k = 1; k <= maxG; k++) {
+                arr[k] = (arr[k - 1] * lambda) / k;
+            }
+            return arr;
+        }
+
+        function buildMatrix(xgH, xgA) {
+            const pH = poissonDist(xgH, MAX_G);
+            const pA = poissonDist(xgA, MAX_G);
+            const rho = Math.max(DC_RHO, -0.85 / Math.max(xgH, xgA, 1));
+            const mat = new Array(MAX_G + 1);
+            let total = 0;
+
+            for (let h = 0; h <= MAX_G; h++) {
+                const row = new Float64Array(MAX_G + 1);
+                for (let a = 0; a <= MAX_G; a++) {
+                    let tau = 1.0;
+                    if (h === 0 && a === 0) tau = 1 - xgH * xgA * rho;
+                    else if (h === 0 && a === 1) tau = 1 + xgH * rho;
+                    else if (h === 1 && a === 0) tau = 1 + xgA * rho;
+                    else if (h === 1 && a === 1) tau = 1 - rho;
+                    if (tau < 0.05) tau = 0.05;
+                    const p = pH[h] * pA[a] * tau;
+                    row[a] = p;
+                    total += p;
+                }
+                mat[h] = row;
+            }
+            if (total > 0) {
+                for (let h = 0; h <= MAX_G; h++) {
+                    for (let a = 0; a <= MAX_G; a++) {
+                        mat[h][a] /= total;
+                    }
+                }
+            }
+            return mat;
+        }
+
+        // Exact Asian quarter / half / whole line vig-removed win share
+        function fairLineProb(mat, line, isOver) {
+            const rounded = Math.round(line * 4) / 4;
+            const l1 = Math.floor(rounded * 2) / 2;
+            const l2 = Math.ceil(rounded * 2) / 2;
+            const eps = 1e-9;
+            let winMass = 0, lossMass = 0;
+
+            for (let h = 0; h <= MAX_G; h++) {
+                const row = mat[h];
+                for (let a = 0; a <= MAX_G; a++) {
+                    const p = row[a];
+                    const metric = isOver ? (h + a) : (h - a);
+                    const v1 = isOver ? (metric - l1) : (metric + l1);
+                    const v2 = isOver ? (metric - l2) : (metric + l2);
+                    const r1 = v1 > eps ? 1 : (v1 < -eps ? -1 : 0);
+                    const r2 = v2 > eps ? 1 : (v2 < -eps ? -1 : 0);
+                    const net = 0.5 * (r1 + r2);
+                    if (net > 0) winMass += net * p;
+                    else if (net < 0) lossMass += (-net) * p;
+                }
+            }
+            const denom = winMass + lossMass;
+            return denom > 0 ? winMass / denom : 0.5;
+        }
+
+        function model1X2(mat) {
+            let pH = 0, pD = 0, pA = 0;
+            for (let h = 0; h <= MAX_G; h++) {
+                for (let a = 0; a <= MAX_G; a++) {
+                    if (h > a) pH += mat[h][a];
+                    else if (h === a) pD += mat[h][a];
+                    else pA += mat[h][a];
+                }
+            }
+            return { pH, pD, pA };
+        }
+
+        function solveOU_AH(ouLine, pOver, ahLine, pAhHome) {
+            let T = clamp(ouLine + (pOver - 0.5) * 1.25, 0.5, 8.5);
+            let D = clamp(-ahLine + (pAhHome - 0.5) * 1.25, -(T - 0.1), T - 0.1);
+
+            for (let iter = 0; iter < 8; iter++) {
+                let loT = 0.4, hiT = 9.0;
+                for (let k = 0; k < 20; k++) {
+                    const mid = 0.5 * (loT + hiT);
+                    const dC = clamp(D, -(mid - 0.1), mid - 0.1);
+                    const m = buildMatrix((mid + dC) / 2, (mid - dC) / 2);
+                    if (fairLineProb(m, ouLine, true) < pOver) loT = mid;
+                    else hiT = mid;
+                }
+                T = 0.5 * (loT + hiT);
+
+                let loD = -(T - 0.1), hiD = T - 0.1;
+                for (let k = 0; k < 20; k++) {
+                    const mid = 0.5 * (loD + hiD);
+                    const m = buildMatrix((T + mid) / 2, (T - mid) / 2);
+                    if (fairLineProb(m, ahLine, false) < pAhHome) loD = mid;
+                    else hiD = mid;
+                }
+                D = 0.5 * (loD + hiD);
+            }
+            return { xgH: (T + D) / 2, xgA: (T - D) / 2 };
+        }
+
+        function solveOU_1X2(ouLine, pOver, trueH, trueA) {
+            const targetRatio = trueH / (trueH + trueA);
+            let T = clamp(ouLine + (pOver - 0.5) * 1.25, 0.5, 8.5);
+            let D = 0;
+
+            for (let iter = 0; iter < 8; iter++) {
+                let loT = 0.4, hiT = 9.0;
+                for (let k = 0; k < 20; k++) {
+                    const mid = 0.5 * (loT + hiT);
+                    const dC = clamp(D, -(mid - 0.1), mid - 0.1);
+                    const m = buildMatrix((mid + dC) / 2, (mid - dC) / 2);
+                    if (fairLineProb(m, ouLine, true) < pOver) loT = mid;
+                    else hiT = mid;
+                }
+                T = 0.5 * (loT + hiT);
+
+                let loD = -(T - 0.1), hiD = T - 0.1;
+                for (let k = 0; k < 20; k++) {
+                    const mid = 0.5 * (loD + hiD);
+                    const m = buildMatrix((T + mid) / 2, (T - mid) / 2);
+                    const res = model1X2(m);
+                    const ratio = res.pH / Math.max(res.pH + res.pA, 1e-9);
+                    if (ratio < targetRatio) loD = mid;
+                    else hiD = mid;
+                }
+                D = 0.5 * (loD + hiD);
+            }
+            return { xgH: (T + D) / 2, xgA: (T - D) / 2 };
+        }
+
+        function classifyTier(favProb, totalXg) {
+            if (favProb >= 0.60 && totalXg >= 3.25) {
+                return { badge: 'Bucket A1 · Blowout / Sieve', cls: 'tier-a1', note: 'Never fade chalk; prioritize 2–3 goal bands over 4-0 tails.' };
+            }
+            if (favProb >= 0.60 && totalXg <= 2.75) {
+                return { badge: 'Bucket A2 · Low-Block Trap', cls: 'tier-a2', note: 'Respect 1-0 / 2-0 grinds; cut wild 3-0+ exposure.' };
+            }
+            if (favProb >= 0.60) {
+                return { badge: 'Bucket A · Heavy Chalk', cls: 'tier-a1', note: 'Lock winning side; hunt best-EV margin band.' };
+            }
+            if (favProb < 0.48 && totalXg <= 2.50) {
+                return { badge: 'Bucket B1 · Grind Coin-Flip', cls: 'tier-b', note: 'Prime 1-1 draw-floor spot if within 0.08 EV.' };
+            }
+            if (favProb < 0.48 && totalXg >= 2.75) {
+                return { badge: 'Bucket B2 · Open Coin-Flip', cls: 'tier-b', note: 'Stay off 1-1 unless EV gap <= 0.08; lean winning margins.' };
+            }
+            return { badge: 'Balanced · Competitive', cls: 'tier-a2', note: 'Compare Pure EV vs. Chase swing inside 0.08 EV.' };
+        }
+
+        function pickChaseLeverage(evSorted, favProb) {
+            const top = evSorted[0];
+            const within = evSorted.slice(1).filter(s => (top.ev - s.ev) <= CHASE_GAP + 1e-9);
+            if (!within.length) {
+                return { label: 'Chase Leverage', score: top.score, meta: 'Pure EV holds clean', note: 'No alternative lands within 0.08 EV.' };
+            }
+
+            if (favProb < 0.48) {
+                if (top.sign !== 0) {
+                    const drawAlt = within.find(s => s.sign === 0);
+                    if (drawAlt) {
+                        const gap = top.ev - drawAlt.ev;
+                        return {
+                            label: 'Chase · Draw Floor',
+                            score: drawAlt.score,
+                            meta: `${drawAlt.ev.toFixed(2)} EV (-${gap.toFixed(2)})`,
+                            note: 'Live 1.5 draw floor steals +1.5 / +3.0 vs. herd win picks.'
+                        };
+                    }
+                    const altWin = within.find(s => s.score !== top.score);
+                    return {
+                        label: 'Chase · Stay Floor',
+                        score: top.score,
+                        meta: `Draw >0.08 behind`,
+                        note: altWin ? `Keep ${top.score} (closest alt: ${altWin.score} at -${(top.ev - altWin.ev).toFixed(2)} EV).` : 'Stay on Pure EV.'
+                    };
+                } else {
+                    const winAlt = within.find(s => s.sign !== 0);
+                    if (winAlt) {
+                        const gap = top.ev - winAlt.ev;
+                        return {
+                            label: 'Chase · Win Pivot',
+                            score: winAlt.score,
+                            meta: `${winAlt.ev.toFixed(2)} EV (-${gap.toFixed(2)})`,
+                            note: 'EV likes the draw; pivot here only for separation.'
+                        };
+                    }
+                }
+            }
+
+            if (favProb >= 0.60) {
+                const sameSide = within.filter(s => s.sign === top.sign);
+                const topAbsGd = Math.abs(top.gd);
+                let chosen = null, label = 'Chase Leverage', note = '';
+
+                if (topAbsGd >= 3) {
+                    chosen = sameSide.find(s => Math.abs(s.gd) === 2);
+                    label = 'Chase · Margin Floor';
+                    note = 'Protects +1.5 on 2-goal wins; trims blowout-tail risk.';
+                } else if (topAbsGd === 2) {
+                    chosen = sameSide.find(s => Math.abs(s.gd) === 3);
+                    if (chosen) {
+                        label = 'Chase · 3-Goal Ceiling';
+                        note = 'Upside margin swing within 0.08 EV if favorite runs away.';
+                    } else {
+                        chosen = sameSide.find(s => Math.abs(s.gd) === 2);
+                        label = 'Chase · Alt 2-Goal';
+                        note = 'Same +1.5 GD band, different exact-score leverage.';
+                    }
+                } else if (topAbsGd === 1) {
+                    chosen = sameSide.find(s => Math.abs(s.gd) === 2);
+                    label = 'Chase · 2-Goal Swing';
+                    note = 'Separates from herd 1-goal picks for +1.5 / +3.0.';
+                }
+
+                if (chosen) {
+                    const gap = top.ev - chosen.ev;
+                    return {
+                        label,
+                        score: chosen.score,
+                        meta: `${chosen.ev.toFixed(2)} EV (-${gap.toFixed(2)})`,
+                        note
+                    };
+                }
+                return { label: 'Chase Leverage', score: top.score, meta: 'Pure EV holds clean', note: 'No better chalk margin inside 0.08 EV.' };
+            }
+
+            // Moderate favorite (0.48 - 0.60)
+            const drawAlt = within.find(s => s.sign === 0);
+            if (drawAlt && top.sign !== 0) {
+                const gap = top.ev - drawAlt.ev;
+                return {
+                    label: 'Chase · Draw Floor',
+                    score: drawAlt.score,
+                    meta: `${drawAlt.ev.toFixed(2)} EV (-${gap.toFixed(2)})`,
+                    note: 'Tight upset/draw floor available within 0.08 EV.'
+                };
+            }
+            const altSame = within.find(s => s.sign === top.sign && Math.abs(s.gd) !== Math.abs(top.gd));
+            if (altSame) {
+                const gap = top.ev - altSame.ev;
+                return {
+                    label: 'Chase · Margin Swing',
+                    score: altSame.score,
+                    meta: `${altSame.ev.toFixed(2)} EV (-${gap.toFixed(2)})`,
+                    note: 'Different margin band inside 0.08 EV for podium leverage.'
+                };
+            }
+            return { label: 'Chase Leverage', score: top.score, meta: 'Pure EV holds clean', note: 'No qualifying swing inside 0.08 EV.' };
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('error-banner');
+            el.textContent = msg;
+            el.style.display = 'block';
+            document.getElementById('output').style.display = 'none';
+        }
+
+        function clearBanners() {
+            const err = document.getElementById('error-banner');
+            const warn = document.getElementById('warn-banner');
+            err.style.display = 'none';
+            err.innerHTML = '';
+            warn.style.display = 'none';
+            warn.innerHTML = '';
+        }
+
+        function showWarnings(msgs, fixAhVal) {
+            const warn = document.getElementById('warn-banner');
+            if (!msgs.length) return;
+            warn.textContent = '';
+            msgs.forEach((m, i) => {
+                if (i > 0) warn.appendChild(document.createElement('br'));
+                const sp = document.createElement('span');
+                sp.textContent = m;
+                warn.appendChild(sp);
+            });
+            if (fixAhVal !== null) {
+                warn.appendChild(document.createElement('br'));
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-fix-btn';
+                btn.textContent = `Flip Home AH to ${fmtLine(fixAhVal)} & Re-run`;
+                btn.addEventListener('click', () => {
+                    document.getElementById('ah_line').value = String(Number(fixAhVal.toFixed(2)));
+                    syncChips('ah-chips', document.getElementById('ah_line').value);
+                    calculate();
+                });
+                warn.appendChild(btn);
+            }
+            warn.style.display = 'block';
+        }
+
+        function syncChips(groupId, rawVal) {
+            const num = parseDecimal(rawVal);
+            document.querySelectorAll(`#${groupId} .chip`).forEach(btn => {
+                const cv = parseFloat(btn.dataset.val);
+                btn.classList.toggle('active', num !== null && Math.abs(num - cv) < 1e-6);
+            });
+        }
+
+        function toggleAhSign() {
+            const el = document.getElementById('ah_line');
+            const v = el.value.trim().replace(/\u2212/g, '-');
+            if (v === '') {
+                el.value = '-';
+            } else if (v === '-') {
+                el.value = '';
+            } else {
+                const n = parseDecimal(v);
+                if (n !== null && Math.abs(n) < 1e-9) {
+                    el.value = '0';
+                } else if (v.startsWith('-')) {
+                    el.value = v.slice(1);
+                } else if (v.startsWith('+')) {
+                    el.value = '-' + v.slice(1);
+                } else {
+                    el.value = '-' + v;
+                }
+            }
+            syncChips('ah-chips', el.value);
+            el.focus();
+        }
 
         function calculate() {
-            const ouLine = parseFloat(document.getElementById('ou_line').value);
-            const ouOver = parseFloat(document.getElementById('ou_over').value);
-            const ouUnder = parseFloat(document.getElementById('ou_under').value);
+            clearBanners();
 
-            const ahLine = parseFloat(document.getElementById('ah_line').value);
-            const ahHome = parseFloat(document.getElementById('ah_home').value);
-            const ahAway = parseFloat(document.getElementById('ah_away').value);
+            const o1 = parseDecimal(document.getElementById('odds1').value);
+            const oX = parseDecimal(document.getElementById('oddsX').value);
+            const o2 = parseDecimal(document.getElementById('odds2').value);
 
-            const o1 = parseFloat(document.getElementById('odds1').value);
-            const oX = parseFloat(document.getElementById('oddsX').value);
-            const o2 = parseFloat(document.getElementById('odds2').value);
+            const ouLine = parseDecimal(document.getElementById('ou_line').value);
+            const ouOver = parseDecimal(document.getElementById('ou_over').value);
+            const ouUnder = parseDecimal(document.getElementById('ou_under').value);
 
-            if ([ouLine, ouOver, ouUnder, ahLine, ahHome, ahAway, o1, oX, o2].some(isNaN)) {
-                alert("Please fill in all 9 fields with valid numbers.");
+            const ahLineRaw = document.getElementById('ah_line').value.trim();
+            const ahHomeRaw = document.getElementById('ah_home').value.trim();
+            const ahAwayRaw = document.getElementById('ah_away').value.trim();
+            const ahFilledCount = [ahLineRaw, ahHomeRaw, ahAwayRaw].filter(Boolean).length;
+
+            if ([o1, oX, o2, ouLine, ouOver, ouUnder].some(v => v === null)) {
+                showError('Fill in all 1X2 and Over/Under fields with valid numbers.');
+                return;
+            }
+            if ([o1, oX, o2, ouOver, ouUnder].some(v => v <= 1.0)) {
+                showError('All decimal odds must be greater than 1.00.');
+                return;
+            }
+            if (ouLine <= 0 || ouLine > 10) {
+                showError('Over/Under line must be between 0.25 and 10.0.');
+                return;
+            }
+            if (ahFilledCount > 0 && ahFilledCount < 3) {
+                showError('Fill all 3 Asian Handicap fields, or leave all 3 blank for 6-box rush mode.');
                 return;
             }
 
-            // Devig Over/Under to adjust Total Goals (T)
+            // 1X2 Devig (proportional)
+            const inv1 = 1 / o1, invX = 1 / oX, inv2 = 1 / o2;
+            const margin = inv1 + invX + inv2;
+            const trueH = inv1 / margin;
+            const trueD = invX / margin;
+            const trueA = inv2 / margin;
+
+            // O/U Devig
             const pOver = (1 / ouOver) / ((1 / ouOver) + (1 / ouUnder));
-            const T = ouLine + (pOver - 0.5) * 1.25;
 
-            // Devig Asian Handicap to adjust Goal Difference (H)
-            const pAhHome = (1 / ahHome) / ((1 / ahHome) + (1 / ahAway));
-            const rawH = Math.abs(ahLine) + ((ahLine <= 0 ? pAhHome : (1 - pAhHome)) - 0.5) * 1.25;
-            const homeIsFav = ahLine <= 0;
+            const warnings = [];
+            let fixAhVal = null;
 
-            const xgFav = (T + rawH) / 2;
-            const xgUnd = Math.max(0.05, (T - rawH) / 2);
+            if (Math.abs(ouLine - Math.round(ouLine * 4) / 4) > 1e-6) {
+                warnings.push(`O/U line ${ouLine} evaluated at nearest quarter line (${Math.round(ouLine * 4) / 4}).`);
+            }
 
-            const xgHome = homeIsFav ? xgFav : xgUnd;
-            const xgAway = homeIsFav ? xgUnd : xgFav;
+            let xgH, xgA, solveTag;
+            if (ahFilledCount === 3) {
+                const ahLine = parseDecimal(ahLineRaw);
+                const ahHome = parseDecimal(ahHomeRaw);
+                const ahAway = parseDecimal(ahAwayRaw);
 
-            const csHome = Math.exp(-xgAway);
-            const csAway = Math.exp(-xgHome);
-            const btts = (1 - csHome) * (1 - csAway) * 100;
+                if ([ahLine, ahHome, ahAway].some(v => v === null)) {
+                    showError('Enter valid numbers in all 3 Asian Handicap fields.');
+                    return;
+                }
+                if (ahHome <= 1.0 || ahAway <= 1.0) {
+                    showError('Asian Handicap decimal odds must be greater than 1.00.');
+                    return;
+                }
+                if (Math.abs(ahLine) > 8) {
+                    showError('Asian Handicap line looks out of range (expected -8 to +8).');
+                    return;
+                }
+                if (Math.abs(ahLine - Math.round(ahLine * 4) / 4) > 1e-6) {
+                    warnings.push(`AH line ${ahLine} evaluated at nearest quarter line (${Math.round(ahLine * 4) / 4}).`);
+                }
 
-            document.getElementById('home-data').innerText = `${xgHome.toFixed(2)} xG | ${(csHome * 100).toFixed(1)}% CS`;
-            document.getElementById('away-data').innerText = `${xgAway.toFixed(2)} xG | ${(csAway * 100).toFixed(1)}% CS`;
-            document.getElementById('btts-data').innerText = `${btts.toFixed(1)}%`;
+                // Sign-sanity guard vs 1X2
+                if (trueH - trueA > 0.08 && ahLine > 0) {
+                    warnings.push(`SIGN CHECK: 1X2 favors Home (${(trueH * 100).toFixed(1)}% vs ${(trueA * 100).toFixed(1)}%), but Home AH is ${fmtLine(ahLine)}. Missing minus sign?`);
+                    fixAhVal = -ahLine;
+                } else if (trueA - trueH > 0.08 && ahLine < 0) {
+                    warnings.push(`SIGN CHECK: 1X2 favors Away (${(trueA * 100).toFixed(1)}% vs ${(trueH * 100).toFixed(1)}%), but Home AH is ${fmtLine(ahLine)}. Should it be positive?`);
+                    fixAhVal = -ahLine;
+                }
 
-            // 1X2 Vig Removal
-            const p1 = 1 / o1;
-            const pX = 1 / oX;
-            const p2 = 1 / o2;
-            const margin = p1 + pX + p2;
-            
-            document.getElementById('true-home').innerText = `${((p1 / margin) * 100).toFixed(1)}%`;
-            document.getElementById('true-draw').innerText = `${((pX / margin) * 100).toFixed(1)}%`;
-            document.getElementById('true-away').innerText = `${((p2 / margin) * 100).toFixed(1)}%`;
+                const pAhHome = (1 / ahHome) / ((1 / ahHome) + (1 / ahAway));
+                ({ xgH, xgA } = solveOU_AH(ouLine, pOver, ahLine, pAhHome));
+                solveTag = 'Solved via O/U + AH';
+            } else {
+                ({ xgH, xgA } = solveOU_1X2(ouLine, pOver, trueH, trueA));
+                solveTag = '6-Box Mode (1X2 + O/U)';
+            }
 
-            // Exact Score Matrix
-            let scores = [];
-            for (let h = 0; h <= 6; h++) {
-                for (let a = 0; a <= 6; a++) {
-                    scores.push({ score: `${h} - ${a}`, prob: poisson(h, xgHome) * poisson(a, xgAway) * 100 });
+            const mat = buildMatrix(xgH, xgA);
+            const mod1x2 = model1X2(mat);
+
+            // Clean sheets & BTTS straight from normalized Dixon-Coles matrix
+            let csHome = 0, csAway = 0, btts = 0;
+            const gdMass = {};
+            for (let h = 0; h <= MAX_G; h++) {
+                for (let a = 0; a <= MAX_G; a++) {
+                    const p = mat[h][a];
+                    if (a === 0) csHome += p;
+                    if (h === 0) csAway += p;
+                    if (h > 0 && a > 0) btts += p;
+                    const gd = h - a;
+                    gdMass[gd] = (gdMass[gd] || 0) + p;
                 }
             }
-            scores.sort((a, b) => b.prob - a.prob);
 
-            document.getElementById('score-1').innerText = `${scores[0].score} (${scores[0].prob.toFixed(1)}%)`;
-            document.getElementById('score-2').innerText = `${scores[1].score} (${scores[1].prob.toFixed(1)}%)`;
-            document.getElementById('score-3').innerText = `${scores[2].score} (${scores[2].prob.toFixed(1)}%)`;
+            // Score EV & Exact matrices
+            const allScores = [];
+            for (let h = 0; h <= MAX_CAND; h++) {
+                for (let a = 0; a <= MAX_CAND; a++) {
+                    const pExact = mat[h][a];
+                    const gd = h - a;
+                    const sign = Math.sign(gd);
+                    const pGD = gdMass[gd] || 0;
+                    const pSign = sign === 0 ? mod1x2.pD : (sign > 0 ? mod1x2.pH : mod1x2.pA);
+                    const ev = sign === 0
+                        ? (1.5 * mod1x2.pD + 1.5 * pExact)
+                        : (1.0 * pSign + 0.5 * pGD + 1.5 * pExact);
+
+                    allScores.push({
+                        h, a, gd, sign,
+                        score: `${h} - ${a}`,
+                        prob: pExact * 100,
+                        gdProb: pGD * 100,
+                        ev
+                    });
+                }
+            }
+
+            const evSorted = [...allScores].sort((x, y) => (y.ev - x.ev) || (y.prob - x.prob));
+            const rawSorted = [...allScores].sort((x, y) => y.prob - x.prob);
+
+            // 1X2 divergence alert (when AH is used and model disagrees sharply)
+            if (ahFilledCount === 3 && Math.abs(mod1x2.pH - trueH) > 0.06) {
+                warnings.push(`Model Home win (${(mod1x2.pH * 100).toFixed(1)}%) differs from 1X2 devig (${(trueH * 100).toFixed(1)}%) by >6% — double-check lineups/odds.`);
+            }
+            showWarnings(warnings, fixAhVal);
+
+            // Match tier badge
+            const favProb = Math.max(trueH, trueA);
+            const tier = classifyTier(favProb, xgH + xgA);
+            const badgeEl = document.getElementById('tier-badge');
+            badgeEl.textContent = tier.badge;
+            badgeEl.className = `tier-badge ${tier.cls}`;
+            document.getElementById('tier-note').textContent = tier.note;
+
+            // Dual Strategy cards
+            const top = evSorted[0];
+            document.getElementById('ev-lock-score').textContent = top.score;
+            document.getElementById('ev-lock-meta').textContent = `${top.ev.toFixed(2)} EV · ${top.prob.toFixed(1)}%`;
+            const gdTxt = top.gd === 0 ? `Draw floor: ${top.gdProb.toFixed(1)}%` : `${top.gd > 0 ? '+' : ''}${top.gd} GD band: ${top.gdProb.toFixed(1)}%`;
+            document.getElementById('ev-lock-note').textContent = gdTxt;
+
+            const chase = pickChaseLeverage(evSorted, favProb);
+            document.getElementById('chase-label').textContent = chase.label;
+            document.getElementById('chase-score').textContent = chase.score;
+            document.getElementById('chase-meta').textContent = chase.meta;
+            document.getElementById('chase-note').textContent = chase.note;
+
+            // Top 5 EV List
+            const evList = document.getElementById('ev-list');
+            evList.innerHTML = '';
+            evSorted.slice(0, 5).forEach((s, idx) => {
+                const row = document.createElement('div');
+                row.className = 'row';
+                const left = document.createElement('span');
+                left.className = 'team';
+                left.textContent = `#${idx + 1}  ${s.score}`;
+                const right = document.createElement('span');
+                right.className = 'data';
+                const gdTag = s.gd === 0 ? 'D' : `${s.gd > 0 ? '+' : ''}${s.gd}`;
+                right.innerHTML = `${s.ev.toFixed(2)} EV <span class="dim">(${s.prob.toFixed(1)}% &middot; ${gdTag}: ${s.gdProb.toFixed(0)}%)</span>`;
+                row.appendChild(left);
+                row.appendChild(right);
+                evList.appendChild(row);
+            });
+
+            // xG / CS / BTTS
+            document.getElementById('solve-mode-tag').textContent = solveTag;
+            document.getElementById('home-data').textContent = `${xgH.toFixed(2)} xG | ${(csHome * 100).toFixed(1)}% CS`;
+            document.getElementById('away-data').textContent = `${xgA.toFixed(2)} xG | ${(csAway * 100).toFixed(1)}% CS`;
+            document.getElementById('btts-data').textContent = `${(btts * 100).toFixed(1)}%`;
+
+            // 1X2 Devig vs Model
+            document.getElementById('true-home').textContent = `${(trueH * 100).toFixed(1)}%`;
+            document.getElementById('true-draw').textContent = `${(trueD * 100).toFixed(1)}%`;
+            document.getElementById('true-away').textContent = `${(trueA * 100).toFixed(1)}%`;
+            document.getElementById('mod-home').textContent = `M: ${(mod1x2.pH * 100).toFixed(1)}%`;
+            document.getElementById('mod-draw').textContent = `M: ${(mod1x2.pD * 100).toFixed(1)}%`;
+            document.getElementById('mod-away').textContent = `M: ${(mod1x2.pA * 100).toFixed(1)}%`;
+
+            // Raw exact top 3
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`score-${i + 1}`).textContent = `${rawSorted[i].score} (${rawSorted[i].prob.toFixed(1)}%)`;
+            }
 
             document.getElementById('output').style.display = 'block';
         }
+
+        function clearAll() {
+            ['odds1', 'oddsX', 'odds2', 'ou_line', 'ou_over', 'ou_under', 'ah_line', 'ah_home', 'ah_away'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            syncChips('ou-chips', '');
+            syncChips('ah-chips', '');
+            clearBanners();
+            document.getElementById('output').style.display = 'none';
+            document.getElementById('odds1').focus();
+        }
+
+        // Wire events
+        document.getElementById('run-btn').addEventListener('click', calculate);
+        document.getElementById('clear-btn').addEventListener('click', clearAll);
+        document.getElementById('ah-sign-btn').addEventListener('click', toggleAhSign);
+
+        document.querySelectorAll('#ou-chips .chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('ou_line').value = btn.dataset.val;
+                syncChips('ou-chips', btn.dataset.val);
+            });
+        });
+        document.querySelectorAll('#ah-chips .chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('ah_line').value = btn.dataset.val;
+                syncChips('ah-chips', btn.dataset.val);
+            });
+        });
+        document.getElementById('ou_line').addEventListener('input', e => syncChips('ou-chips', e.target.value));
+        document.getElementById('ah_line').addEventListener('input', e => syncChips('ah-chips', e.target.value));
+
+        document.querySelectorAll('input').forEach(inp => {
+            inp.addEventListener('keydown', e => {
+                if (e.key === 'Enter') calculate();
+            });
+        });
     </script>
 </body>
 </html>
